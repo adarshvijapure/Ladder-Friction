@@ -181,6 +181,15 @@ with left_col:
         key="d_input",
     )
 
+    c_ladder_val: float = st.number_input(
+        "c_ladder — Ladder CG position from base (m, default = L/2)",
+        value=preset_val("c_ladder", round(L_val / 2.0, 3)),
+        min_value=0.0,
+        max_value=30.0,
+        step=0.05,
+        key="c_ladder_input",
+    )
+
     # ---- Friction ----
     st.markdown("**Friction Coefficients**")
 
@@ -271,6 +280,7 @@ known_ui: dict = {
     "s":        s_val       if target != "s"          else None,
     "m_bucket": m_bucket_val,
     "d":        d_val,
+    "c_ladder": c_ladder_val,
     "mu_A":     mu_A_val    if target != "mu_A"       else None,
     "mu_B":     mu_B_val    if target != "mu_B"       else None,
     "P":        P_val       if target != "P"          else None,
@@ -348,6 +358,7 @@ def build_diagram(
     P: float,
     h_P: float,
     P_dir: int,
+    c_ladder: float | None = None,
     solution: dict | None = None,
 ) -> plt.Figure:
     """Return a matplotlib Figure of the ladder geometry and (if solved) force arrows."""
@@ -382,9 +393,10 @@ def build_diagram(
                 fontsize=10, fontweight="bold")
 
     # --- Ladder midpoint weight (W_ladder) ---
-    mid_x, mid_y = 0.5 * Bx, 0.5 * By
+    _c_ladder = c_ladder if c_ladder is not None else 0.5 * L
+    mid_x, mid_y = _c_ladder * cos_t, _c_ladder * sin_t
     ax.plot(mid_x, mid_y, "b^", ms=7, zorder=4)
-    ax.annotate("W_ladder", (mid_x, mid_y), textcoords="offset points",
+    ax.annotate(f"W_ladder\n@{_c_ladder:.2f}m", (mid_x, mid_y), textcoords="offset points",
                 xytext=(-55, 5), fontsize=8, color="blue")
 
     # Arrow scale: 1 N -> how many metres of arrow? scale to ~L/5 for a typical weight
@@ -511,6 +523,7 @@ with right_col:
         P=P_val if target != "P" else (last["sol"]["P"] if last else 0.0),
         h_P=h_P_val if target != "h_P" else (last["sol"]["h_P"] if last else 0.0),
         P_dir=P_dir_val,
+        c_ladder=c_ladder_val,
         solution=diag_solution,
     )
     st.pyplot(fig, use_container_width=True)

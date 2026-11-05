@@ -63,6 +63,7 @@ def _validate_inputs(known: Dict[str, Any], target: str) -> Dict[str, Any]:
         "s": 0.0,
         "m_bucket": 0.0,
         "d": 0.0,
+        "c_ladder": None,  # None → resolved to L/2 after L is known
         "mu_B": 0.0,
         "P": 0.0,
         "h_P": 0.0,
@@ -91,6 +92,10 @@ def _validate_inputs(known: Dict[str, Any], target: str) -> Dict[str, Any]:
         raise ValueError(
             f"Missing required parameter(s): {missing}. Exactly one unknown ('{target}') is allowed."
         )
+
+    # Resolve c_ladder default: use L/2 when L is a known (numeric) value
+    if clean.get("c_ladder") is None and "L" in clean:
+        clean["c_ladder"] = clean["L"] / 2.0
 
     # Validate physical positivity for non-target inputs
     if "L" in clean and clean["L"] <= 0:
@@ -129,8 +134,8 @@ def _validate_inputs(known: Dict[str, Any], target: str) -> Dict[str, Any]:
     # Location bounds for known load positions relative to L
     if "L" in clean:
         L_val = clean["L"]
-        for pos_key in ("s", "d", "h_P"):
-            if pos_key in clean and pos_key != target:
+        for pos_key in ("s", "d", "h_P", "c_ladder"):
+            if pos_key in clean and clean[pos_key] is not None and pos_key != target:
                 val = clean[pos_key]
                 if val < 0 or val > L_val + 1e-6:
                     raise ValueError(
@@ -156,6 +161,9 @@ def _generate_step_strings(
     m_bucket = params["m_bucket"]
     s = params["s"]
     d = params["d"]
+    c_ladder = params.get("c_ladder")
+    if c_ladder is None:
+        c_ladder = L / 2.0
     mu_A = params["mu_A"]
     mu_B = params["mu_B"]
     P = params["P"]
@@ -175,7 +183,7 @@ def _generate_step_strings(
 
     steps.append(
         f"1. Gravitational Weights (g = {g:.2f} m/s²):\n"
-        f"   - Ladder Weight: W_ladder = m_ladder * g = {m_ladder:.2f} kg * {g:.2f} m/s² = {W_l:.2f} N (at L/2 = {L/2:.2f} m)\n"
+        f"   - Ladder Weight: W_ladder = m_ladder * g = {m_ladder:.2f} kg * {g:.2f} m/s² = {W_l:.2f} N (at c_ladder = {c_ladder:.2f} m)\n"
         f"   - Person Weight: W_person = m_person * g = {m_person:.2f} kg * {g:.2f} m/s² = {W_p:.2f} N (at s = {s:.3f} m)\n"
         f"   - Bucket Weight: W_bucket = m_bucket * g = {m_bucket:.2f} kg * {g:.2f} m/s² = {W_b:.2f} N (at d = {d:.3f} m)\n"
         f"   - Total Downward Weight: W_total = {W_total:.2f} N"
@@ -201,11 +209,11 @@ def _generate_step_strings(
         f"4. Rotational Equilibrium about Base A (ΣM_A = 0, Counterclockwise Positive):\n"
         f"   Equation:\n"
         f"     + N_B * L * sin(θ) + F_B * L * cos(θ)\n"
-        f"     - W_ladder * (L/2) * cos(θ) - W_person * s * cos(θ) - W_bucket * d * cos(θ)\n"
+        f"     - W_ladder * c_ladder * cos(θ) - W_person * s * cos(θ) - W_bucket * d * cos(θ)\n"
         f"     - P_dir * P * h_P * sin(θ) = 0\n"
         f"   At θ = {theta_deg:.2f}° (sin(θ) = {math.sin(theta_rad):.4f}, cos(θ) = {math.cos(theta_rad):.4f}):\n"
         f"     + N_B * {L:.2f} * {math.sin(theta_rad):.4f} + ({mu_B:.4f}*N_B) * {L:.2f} * {math.cos(theta_rad):.4f}\n"
-        f"     - ({W_l:.2f} * {L/2:.2f} * {math.cos(theta_rad):.4f}) - ({W_p:.2f} * {s:.3f} * {math.cos(theta_rad):.4f})\n"
+        f"     - ({W_l:.2f} * {c_ladder:.2f} * {math.cos(theta_rad):.4f}) - ({W_p:.2f} * {s:.3f} * {math.cos(theta_rad):.4f})\n"
         f"     - ({W_b:.2f} * {d:.3f} * {math.cos(theta_rad):.4f}) - ({P_dir:+d} * {P:.2f} * {h_P:.3f} * {math.sin(theta_rad):.4f}) = 0"
     )
 
@@ -263,6 +271,10 @@ def solve_ladder_friction(known: dict, target: str, g: float = 9.81) -> list[dic
     else:
         var_map[target] = target_sym
 
+    # Resolve c_ladder: if None (target is L, so L is unknown), use L/2 symbolically
+    if var_map.get("c_ladder") is None:
+        var_map["c_ladder"] = var_map["L"] / 2
+
     # Quantities
     L = var_map["L"]
     theta = var_map["theta"]
@@ -271,6 +283,7 @@ def solve_ladder_friction(known: dict, target: str, g: float = 9.81) -> list[dic
     m_bucket = var_map["m_bucket"]
     s = var_map["s"]
     d = var_map["d"]
+    c_ladder = var_map["c_ladder"]
     mu_A = var_map["mu_A"]
     mu_B = var_map["mu_B"]
     P = var_map["P"]
@@ -292,7 +305,7 @@ def solve_ladder_friction(known: dict, target: str, g: float = 9.81) -> list[dic
     eq3 = (
         N_B_sym * L * sp.sin(theta)
         + F_B * L * sp.cos(theta)
-        - W_ladder * (L / 2) * sp.cos(theta)
+        - W_ladder * c_ladder * sp.cos(theta)
         - W_person * s * sp.cos(theta)
         - W_bucket * d * sp.cos(theta)
         - P_dir * P * h_P * sp.sin(theta)
@@ -428,6 +441,9 @@ def solve_ladder_friction(known: dict, target: str, g: float = 9.81) -> list[dic
         # Prepare full parameter dictionary for steps
         eval_params = dict(clean_params)
         eval_params[target] = final_target_val
+        # Resolve c_ladder if it was deferred (target was L, so L/2 was symbolic)
+        if eval_params.get("c_ladder") is None:
+            eval_params["c_ladder"] = eval_params["L"] / 2.0
 
         sol_dict = {
             target: float(final_target_val),
