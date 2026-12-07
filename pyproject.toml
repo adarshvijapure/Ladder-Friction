@@ -1,0 +1,3 @@
+v      m    [tool.pyrefly]
+python-interpreter-path = "C:/Users/adars/AppData/Local/Programs/Python/Python312/python.exe"
+site-packages-path = ["C:/Users/adars/AppData/Local/Programs/Python/Python312/Lib/site-packages"]
