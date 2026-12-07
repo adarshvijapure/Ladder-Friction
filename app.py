@@ -223,16 +223,35 @@ def _render_creators_showcase() -> None:
             "title": "REFERENCES USED",
             "thumb": _make_svg_data_uri("REF"),
             "badge": "TECH STACK",
-            "meta": [("Frontend", "HTML5, CSS3, Vanilla JS, Streamlit"), ("Backend", "Python, SymPy, Matplotlib")],
-            "detail": "HTML5 & CSS3 (Kinetic Showcase & Animations), Vanilla JavaScript (Cursor Follower & Letter Stagger), Python, Streamlit, SymPy, Matplotlib",
+            "meta": [
+                ("Theme & UI Reference", "Skiper UI (https://skiper-ui.com/)"),
+                ("Theme Page Coding", "Gemini Hydrogen"),
+                ("Debugging & Error Solving", "Claude Sonnet 5.5"),
+            ],
+            "detail": (
+                "Theme & UI Reference: Skiper UI (https://skiper-ui.com/) · "
+                "Theme Page Coding: Gemini Hydrogen · "
+                "Debugging & Error Solving: Claude Sonnet 5.5 · "
+                "Core Stack: HTML5, CSS3, Vanilla JavaScript, Python, Streamlit, SymPy, and Matplotlib"
+            ),
         },
         {
             "id": "sources",
             "title": "SOURCES",
             "thumb": _make_svg_data_uri("SRC"),
             "badge": "CURRICULUM & DOCS",
-            "meta": [("Repository", "adarshvijapure/Ladder-Friction"), ("Docs", "SymPy & Streamlit")],
-            "detail": "AISSMS COE First Year Engineering Mechanics Curriculum Numericals, SymPy & Streamlit Official Documentation, GitHub Repository (adarshvijapure/Ladder-Friction)",
+            "meta": [
+                ("Textbooks", "Beer & Johnston · R. C. Hibbeler"),
+                ("Repository", "adarshvijapure/Ladder-Friction"),
+                ("Docs", "SymPy & Streamlit"),
+            ],
+            "detail": (
+                "Vector Mechanics for Engineers: Statics — Beer & Johnston (Ferdinand P. Beer and E. Russell Johnston Jr.); "
+                "Engineering Mechanics: Statics — R. C. Hibbeler; "
+                "AISSMS COE First Year Engineering Mechanics Curriculum Numericals; "
+                "SymPy & Streamlit Official Documentation; "
+                "GitHub Repository: adarshvijapure/Ladder-Friction"
+            ),
         },
         {
             "id": "readme",
@@ -327,16 +346,21 @@ def _render_creators_showcase() -> None:
     border-radius: 10px;
     overflow: hidden;
     border: 2px solid #2A2A2A;
-    background: #161616;
+    background-color: #161616;
     cursor: pointer;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                 opacity 0.28s ease,
                 border-color 0.28s ease;
   }}
+  .thumb-card.is-logo {{
+    background-color: #FFFFFF;
+    padding: 4px;
+  }}
   .thumb-card img {{
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
   }}
   .thumb-strip.has-active .thumb-card {{
@@ -414,12 +438,17 @@ def _render_creators_showcase() -> None:
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid #2A2A2A;
-    background: #0E0E0E;
+    background-color: #161616;
+  }}
+  .detail-avatar.is-logo {{
+    background-color: #FFFFFF;
+    padding: 8px;
   }}
   .detail-avatar img {{
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
     display: block;
   }}
   .detail-body {{
@@ -526,6 +555,7 @@ def _render_creators_showcase() -> None:
 
     function renderDefaultDetail() {{
       detailPanel.classList.remove("active");
+      detailAvatar.classList.add("is-logo");
       detailAvatar.innerHTML = `<img src="${{ITEMS[3].thumb}}" alt="AISSMS COE" />`;
       detailBadge.textContent = "AISSMS COE • ENGINEERING MECHANICS";
       detailTitle.textContent = "Ladder Friction — Interactive 2D Equilibrium Solver";
@@ -550,6 +580,7 @@ def _render_creators_showcase() -> None:
       renderHeadline(item.title, true);
 
       detailPanel.classList.add("active");
+      detailAvatar.classList.toggle("is-logo", item.id === "college");
       detailAvatar.innerHTML = `<img src="${{item.thumb}}" alt="${{item.title}}" />`;
       detailBadge.textContent = item.badge;
       detailTitle.textContent = item.title;
@@ -561,7 +592,7 @@ def _render_creators_showcase() -> None:
 
     ITEMS.forEach((item, idx) => {{
       const card = document.createElement("div");
-      card.className = "thumb-card";
+      card.className = "thumb-card" + (item.id === "college" ? " is-logo" : "");
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-label", item.title);

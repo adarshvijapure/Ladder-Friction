@@ -16,12 +16,20 @@
 
 ---
 
-## References & Sources
+## References Used
 
-- **Frontend & UI:** HTML5 & CSS3 (Kinetic Showcase & Animations), Vanilla JavaScript (Cursor Follower & Letter Stagger), Streamlit
-- **Backend & Visualization:** Python, SymPy (Symbolic 2D Equilibrium Solver), Matplotlib (Free Body Diagram)
-- **Curriculum & Documentation:** AISSMS COE First Year Engineering Mechanics Curriculum Numericals, SymPy & Streamlit Official Documentation
-- **GitHub Repository:** `adarshvijapure/Ladder-Friction`
+- **Theme & UI Reference:** Skiper UI (`https://skiper-ui.com/`)
+- **Theme Page Coding:** Gemini Hydrogen
+- **Debugging & Error Solving:** Claude Sonnet 5.5
+- **Core Stack:** HTML5, CSS3, Vanilla JavaScript, Python, Streamlit, SymPy, and Matplotlib
+
+## Sources
+
+- *Vector Mechanics for Engineers: Statics* — Beer & Johnston (Ferdinand P. Beer and E. Russell Johnston Jr.)
+- *Engineering Mechanics: Statics* — R. C. Hibbeler
+- AISSMS COE First Year Engineering Mechanics Curriculum Numericals
+- SymPy & Streamlit Official Documentation
+- GitHub Repository: `adarshvijapure/Ladder-Friction`
 
 ---
 
