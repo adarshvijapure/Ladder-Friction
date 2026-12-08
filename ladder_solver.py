@@ -292,13 +292,15 @@ def _generate_step_strings(
         f"   − {W_l:.2f}·{c_ladder:.2f}·{cosT:.4f} − {W_p:.2f}·{s:.3f}·{cosT:.4f}\n"
         f"   − {W_b:.2f}·{d:.3f}·{cosT:.4f} − {P_dir:+d}·{P:.2f}·{h_P:.3f}·{sinT:.4f} = 0"
     )
+    extra_unit = TARGET_UNITS.get(extra or "", "")
+    extra_unit_str = f" {extra_unit}" if extra_unit else ""
     steps.append(
         f"5. Solution:\n"
         f"   N_A = {N_A:.4f} N\n"
         f"   N_B = {N_B:.4f} N\n"
         f"   F_A = μ_A·N_A = {mu_A:.4f}×{N_A:.4f} = {F_A:.4f} N\n"
         f"   F_B = μ_B·N_B = {mu_B:.4f}×{N_B:.4f} = {F_B:.4f} N\n"
-        f"   {extra} = {extra_val:.4f}"
+        f"   {extra} = {extra_val:.4f}{extra_unit_str}"
     )
     return steps
 

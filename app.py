@@ -175,6 +175,18 @@ def _load_asset_data_uri(stem: str, fallback_label: str) -> str:
 def _render_creators_showcase() -> None:
     items = [
         {
+            "id": "college",
+            "title": "AISSMS COE",
+            "thumb": _load_asset_data_uri("college_logo", "AISSMS"),
+            "badge": "INSTITUTION",
+            "meta": [
+                ("Department", "Dept. of Engineering Sciences & Humanities"),
+                ("Academic Year", "AY 2026-27 Sem-I"),
+                ("Subject", "Engineering Mechanics"),
+            ],
+            "detail": "AISSMS College of Engineering, Pune — First-Year Engineering Mechanics Project",
+        },
+        {
             "id": "adarsh",
             "title": "ADARSH VIJAPURE",
             "thumb": _load_asset_data_uri("adarsh", "AV"),
@@ -197,18 +209,6 @@ def _render_creators_showcase() -> None:
             "badge": "CREATOR 03",
             "meta": [("Roll No", "26AI006"), ("Role", "FBD & Testing")],
             "detail": "Free Body Diagram Visualization (Matplotlib), Problem Presets & Testing",
-        },
-        {
-            "id": "college",
-            "title": "AISSMS COE",
-            "thumb": _load_asset_data_uri("college_logo", "AISSMS"),
-            "badge": "INSTITUTION",
-            "meta": [
-                ("Department", "Dept. of Engineering Sciences & Humanities"),
-                ("Academic Year", "AY 2026-27 Sem-I"),
-                ("Subject", "Engineering Mechanics"),
-            ],
-            "detail": "AISSMS College of Engineering, Pune — First-Year Engineering Mechanics Project",
         },
         {
             "id": "guide",
@@ -511,8 +511,8 @@ def _render_creators_showcase() -> None:
         <div class="detail-title" id="detailTitle">Ladder Friction — Interactive 2D Equilibrium Solver</div>
         <div class="detail-meta" id="detailMeta">
           <span><strong>AY:</strong> 2026-27 Sem-I</span>
-          <span><strong>Guide:</strong> Mrs. M. A. D'Cruz</span>
           <span><strong>Team:</strong> Adarsh · Aaryan · Adwait</span>
+          <span><strong>Guide:</strong> Mrs. M. A. D'Cruz</span>
         </div>
         <div class="detail-desc" id="detailDesc">
           Hover or tap any card above to explore the creators, institution, references, sources, and quick-start guide — or switch to the "Ladder Friction Simulator" tab to solve problems.
@@ -556,10 +556,10 @@ def _render_creators_showcase() -> None:
     function renderDefaultDetail() {{
       detailPanel.classList.remove("active");
       detailAvatar.classList.add("is-logo");
-      detailAvatar.innerHTML = `<img src="${{ITEMS[3].thumb}}" alt="AISSMS COE" />`;
+      detailAvatar.innerHTML = `<img src="${{ITEMS[0].thumb}}" alt="AISSMS COE" />`;
       detailBadge.textContent = "AISSMS COE • ENGINEERING MECHANICS";
       detailTitle.textContent = "Ladder Friction — Interactive 2D Equilibrium Solver";
-      detailMeta.innerHTML = `<span><strong>AY:</strong> 2026-27 Sem-I</span><span><strong>Guide:</strong> Mrs. M. A. D'Cruz</span><span><strong>Team:</strong> Adarsh · Aaryan · Adwait</span>`;
+      detailMeta.innerHTML = `<span><strong>AY:</strong> 2026-27 Sem-I</span><span><strong>Team:</strong> Adarsh · Aaryan · Adwait</span><span><strong>Guide:</strong> Mrs. M. A. D'Cruz</span>`;
       detailDesc.textContent = "Hover or tap any card above to explore the creators, institution, references, sources, and quick-start guide — or switch to the 'Ladder Friction Simulator' tab to solve problems.";
     }}
 
@@ -891,13 +891,37 @@ with tab_sim:
 
         st.divider()
         st.subheader("Results")
+        st.markdown(
+            """
+            <style>
+            [data-testid="stMetricLabel"],
+            [data-testid="stMetricLabel"] p,
+            [data-testid="stMetricLabel"] div {
+                font-size: 1.1rem !important;
+                font-weight: 600 !important;
+            }
+            .results-subheading {
+                font-size: 1.05rem;
+                color: #E5E7EB;
+                margin: 0 0 0.5rem 0;
+            }
+            .results-status {
+                font-size: 1.02rem;
+                color: #E5E7EB;
+                margin-top: 0.25rem;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
 
         # ── 1. Unknowns box ────────────────────────────────────────────────────────
         unknowns_display = ", ".join(TARGET_SHORT.get(n, n) for n in unk3_names)
         with st.container(border=True):
             st.markdown(
-                f"**Unknowns being solved** (3 equations, 3 unknowns):  "
-                f"`{unknowns_display}`"
+                f'<p class="results-subheading"><strong>Unknowns being solved</strong> '
+                f'(3 equations, 3 unknowns): &nbsp;<code>{unknowns_display}</code></p>',
+                unsafe_allow_html=True,
             )
             col_u1, col_u2, col_u3 = st.columns(3)
 
@@ -929,28 +953,35 @@ with tab_sim:
 
         # ── 2. Friction forces + check ─────────────────────────────────────────────
         with st.container(border=True):
-            st.markdown("**Contact Forces & Friction Check** (F = μN at impending slip)")
+            st.markdown(
+                '<p class="results-subheading"><strong>Contact Forces &amp; Friction Check</strong> '
+                '(F = μN at impending slip)</p>',
+                unsafe_allow_html=True,
+            )
             fc1, fc2 = st.columns(2)
 
             F_A_lim = mu_A_used * N_A_sol
             fa_ok   = F_A_sol <= F_A_lim + 1e-6
             fc1.metric("F_A — Ground friction", f"{F_A_sol:.4f} N")
             fc1.markdown(
-                f"{'✅' if fa_ok else '❌'} F_A = {F_A_sol:.2f} N "
-                f"{'≤' if fa_ok else '>'} μ_A·N_A = {mu_A_used:.4f}×{N_A_sol:.2f} = {F_A_lim:.2f} N"
+                f'<div class="results-status">{"✅" if fa_ok else "❌"} F_A = {F_A_sol:.2f} N '
+                f'{"≤" if fa_ok else "&gt;"} μ_A·N_A = {mu_A_used:.4f}×{N_A_sol:.2f} = {F_A_lim:.2f} N</div>',
+                unsafe_allow_html=True,
             )
 
             F_B_lim = mu_B_used * N_B_sol
             fb_ok   = (mu_B_used <= 1e-9) or (F_B_sol <= F_B_lim + 1e-6)
             fc2.metric("F_B — Wall friction", f"{F_B_sol:.4f} N")
             fc2.markdown(
-                f"{'✅' if fb_ok else '❌'} "
+                f'<div class="results-status">{"✅" if fb_ok else "❌"} '
                 + (
                     "Smooth wall (μ_B = 0 → F_B = 0 N)"
                     if mu_B_used <= 1e-9
-                    else f"F_B = {F_B_sol:.2f} N {'≤' if fb_ok else '>'} "
-                         f"μ_B·N_B = {mu_B_used:.4f}×{N_B_sol:.2f} = {F_B_lim:.2f} N"
+                    else f'F_B = {F_B_sol:.2f} N {"≤" if fb_ok else "&gt;"} '
+                         f'μ_B·N_B = {mu_B_used:.4f}×{N_B_sol:.2f} = {F_B_lim:.2f} N'
                 )
+                + "</div>",
+                unsafe_allow_html=True,
             )
 
         # ── 3. LaTeX equations with numbers substituted ────────────────────────────
