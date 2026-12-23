@@ -7,6 +7,7 @@ Layout: sidebar (preset + target) | left col (inputs) | right col (diagram).
 import base64
 import json
 import math
+from pathlib import Path
 import sys
 import os
 
@@ -161,13 +162,17 @@ def _make_svg_data_uri(label: str, accent: str = "#F93737") -> str:
 
 
 def _load_asset_data_uri(stem: str, fallback_label: str) -> str:
-    """Load assets/<stem>.(png|jpg|jpeg) as a base64 data URI, or return SVG fallback."""
-    assets_dir = os.path.join(os.path.dirname(__file__), "assets")
-    for ext, mime in ((".png", "image/png"), (".jpg", "image/jpeg"), (".jpeg", "image/jpeg")):
-        candidate = os.path.join(assets_dir, f"{stem}{ext}")
-        if os.path.isfile(candidate):
-            with open(candidate, "rb") as f:
-                encoded = base64.b64encode(f.read()).decode("ascii")
+    """Load assets/<stem>.(jpg|jpeg|png|webp) as a base64 data URI, or return SVG fallback."""
+    assets_dir = Path(__file__).parent / "assets"
+    for ext, mime in (
+        (".jpg", "image/jpeg"),
+        (".jpeg", "image/jpeg"),
+        (".png", "image/png"),
+        (".webp", "image/webp"),
+    ):
+        candidate = assets_dir / f"{stem}{ext}"
+        if candidate.is_file():
+            encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
             return f"data:{mime};base64,{encoded}"
     return _make_svg_data_uri(fallback_label)
 
@@ -190,6 +195,7 @@ def _render_creators_showcase() -> None:
             "id": "adarsh",
             "title": "ADARSH VIJAPURE",
             "thumb": _load_asset_data_uri("adarsh", "AV"),
+            "is_photo": True,
             "badge": "CREATOR 01",
             "meta": [("Roll No", "26PAI003"), ("Role", "Lead Developer")],
             "detail": "Symbolic Equilibrium Solver (SymPy), Streamlit Architecture & Cloud Deployment",
@@ -363,6 +369,13 @@ def _render_creators_showcase() -> None:
     object-position: center;
     display: block;
   }}
+  .thumb-card.is-photo img {{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }}
   .thumb-strip.has-active .thumb-card {{
     opacity: 0.45;
   }}
@@ -449,6 +462,13 @@ def _render_creators_showcase() -> None:
     height: 100%;
     object-fit: contain;
     object-position: center;
+    display: block;
+  }}
+  .detail-avatar.is-photo img {{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
     display: block;
   }}
   .detail-body {{
@@ -556,6 +576,7 @@ def _render_creators_showcase() -> None:
     function renderDefaultDetail() {{
       detailPanel.classList.remove("active");
       detailAvatar.classList.add("is-logo");
+      detailAvatar.classList.remove("is-photo");
       detailAvatar.innerHTML = `<img src="${{ITEMS[0].thumb}}" alt="AISSMS COE" />`;
       detailBadge.textContent = "AISSMS COE • ENGINEERING MECHANICS";
       detailTitle.textContent = "Ladder Friction — Interactive 2D Equilibrium Solver";
@@ -581,6 +602,7 @@ def _render_creators_showcase() -> None:
 
       detailPanel.classList.add("active");
       detailAvatar.classList.toggle("is-logo", item.id === "college");
+      detailAvatar.classList.toggle("is-photo", Boolean(item.is_photo));
       detailAvatar.innerHTML = `<img src="${{item.thumb}}" alt="${{item.title}}" />`;
       detailBadge.textContent = item.badge;
       detailTitle.textContent = item.title;
@@ -592,7 +614,7 @@ def _render_creators_showcase() -> None:
 
     ITEMS.forEach((item, idx) => {{
       const card = document.createElement("div");
-      card.className = "thumb-card" + (item.id === "college" ? " is-logo" : "");
+      card.className = "thumb-card" + (item.id === "college" ? " is-logo" : "") + (item.is_photo ? " is-photo" : "");
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-label", item.title);
